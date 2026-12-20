@@ -24,6 +24,7 @@ const QrScanner = preload("res://scripts/net/qr_scanner.gd")
 const SafeArea = preload("res://scripts/ui/safe_area.gd")
 const AboutScreen = preload("res://scripts/ui/about_screen.gd")
 const ControllerSettings = preload("res://scripts/ui/controller_settings.gd")
+const ControllerWalkthrough = preload("res://scripts/ui/controller_walkthrough.gd")
 const ControllerProfileEdit = preload("res://scripts/ui/controller_profile_edit.gd")
 const ControllerProfileShare = preload("res://scripts/ui/controller_profile_share.gd")
 const ProfileCode = preload("res://scripts/core/profile_code.gd")
@@ -40,6 +41,7 @@ var settings := {
 	"music_volume": 7,   # TV: 0 to 10 (REQ-FL-64)
 	"sfx_volume": 8,     # TV: 0 to 10
 	"haptics": true,     # Phone: vibrate in games (REQ-FL-66)
+	"walkthrough_seen": false,   # Phone: the first-run walkthrough was finished or skipped (REQ-FL-105). Stays on the phone.
 	"language": "",   # "en" or "he". Empty until the owner chooses on the logo screen (TV) (REQ-FL-60).
 }
 
@@ -386,6 +388,20 @@ func _start_controller() -> void:
 		var join_host := _join_arg()
 		if join_host != "":
 			client.connect_to(join_host, Protocol.WS_PORT, "")
+	_show_walkthrough_first()
+
+
+## The first start only (REQ-FL-105): the cards open over the Connect screen. They close with DONE, SKIP or Back, and a lost
+## connection does not close them (`_on_client_state`).
+func _show_walkthrough_first(headless := DisplayServer.get_name() == "headless") -> void:
+	if _walkthrough_due(headless):
+		go(ControllerWalkthrough)
+
+
+## True at the first start of the phone app, until the walkthrough was finished or skipped (REQ-FL-105). A headless run (the
+## test suites start the phone app on every run) has no player to show it to, so it never shows there.
+func _walkthrough_due(headless := DisplayServer.get_name() == "headless") -> bool:
+	return not bool(settings.walkthrough_seen) and not headless
 
 
 ## For desktop runs: `--join=127.0.0.1` joins the TV at that address without a room code (only a debug TV takes a hello
@@ -404,7 +420,8 @@ func _on_client_state(state: int) -> void:
 	elif state == ControllerClient.State.IDLE:
 		last_best = {}   # The player left: the message never shows without its game (REQ-GM-100).
 		# A failed connection does not close the profile screens: a typed name stays (the phone works without the TV).
-		if not (_screen is ControllerConnect or _screen is ControllerProfileEdit or _screen is ControllerProfileShare):
+		if not (_screen is ControllerConnect or _screen is ControllerProfileEdit or _screen is ControllerProfileShare
+				or _screen is ControllerWalkthrough):
 			go(ControllerConnect)
 
 
@@ -487,7 +504,7 @@ func _show_phone_screen() -> void:
 	if playing and not (_screen is ControllerPad):
 		go(ControllerPad)
 	elif not playing and not (_screen is ControllerWait) and not (_screen is ControllerSettings) \
-			and not (_screen is AboutScreen):
+			and not (_screen is AboutScreen) and not (_screen is ControllerWalkthrough):
 		go(ControllerWait)
 
 
