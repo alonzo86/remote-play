@@ -21,6 +21,10 @@ const FONT_LICENSES := {
 ## every installed copy, so it must stay: change where the page sends people, not this address.
 const APP_URL := "https://alonzo86.github.io/remote-play/get/"
 
+## The Google Play page of the phone app (Sababi: Remote): the RATE row of the phone Settings opens it (issue #514, REQ-FL-109).
+## It is the `play` address of `site/stores.js` (a test compares the two, so they cannot drift apart).
+const PLAY_URL := "https://play.google.com/store/apps/details?id=io.github.alonzo86.sababi.controller"
+
 
 ## The pages of the About list, in order. Each is {"title": text, "kind": text, "arg": text}. `scanner` adds the note about the
 ## Google code scanner (the Android phone). "3rd Party Libraries" opens the list of `libraries()`.

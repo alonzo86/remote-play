@@ -94,6 +94,7 @@ Update this table after every run. *Latest* is the newest result of the whole te
 | [33](#test-33) | iPhone QR scanner (camera view, permission, cancel, privacy) | 1 iPhone, 1 Mac with Xcode, 1 TV, a second phone, a child for item 9b, a Hebrew reader for item 8a | REQ-FL-58, 88 to 92 (`docs/TV_FLOW.md`), issue #299 | Not run |  | |
 | [34](#test-34) | Join approval with the TV remote | 2 phones, 1 TV with its real remote, a stopwatch, a native reader of Hebrew for item 7a | REQ-FL-93 to REQ-FL-104, FD-30 (`docs/TV_FLOW.md`), issue #393 | Pass | R9 | Set to Pass on 2026-11-19 on the owner's instruction: 22 of 23 steps are Pass in R9, step 4c is the headless test A-34-4c |
 | [35](#test-35) | TAP prompts and taps of the TV app on a phone (closed test build) | 1 phone with the TV app of the closed test (`--any-device`), 1 phone with the controller app, 1 TV with the TV app, a native reader of Hebrew for item 6a | REQ-FL-3, REQ-FL-6, REQ-FL-7a (`docs/TV_FLOW.md`), `docs/CLOSED_TEST.md` | Not run | | New (2026-11-22). The headless tests cover the words and the tap (`A-35-1`); the answer of Android (touchscreen, leanback) can be read only on the devices |
+| [36](#test-36) | Phone walkthrough and the RATE button (first start, SKIP, HOW TO PLAY, Hebrew, Google Play page) | 1 Android phone with the controller app, a native reader of Hebrew for step 5a, a child of 6 to 8 years for step 6a | REQ-FL-105 to 109 (`docs/TV_FLOW.md`), issues #513, #514 | Not run | | New (2026-12-20). The headless test `phone_walkthrough` (A-36-1) covers the flag, the cards, the buttons and the address; the look, the real first start and the real Google Play page can be read only on a phone |
 
 Test 5 (pointer drift) was removed on 2026-10-07 with the old pointer test. The pointer is checked again in Test 10.
 
@@ -109,6 +110,7 @@ Tests the user has to run now (status on 2026-11-18 after run R12; the list is i
 | 13 | **Next release (iOS, issue #415).** **Open: items 1a, 1b, 2b, 2c, 2d, 4a, 4b, 5a, 5b, 5c, 6b, 6d, 7** (after run R9 of 2026-11-17; 0 of 13 steps are Pass or N/A in the Results table). | New on 2026-10-09. Written on a Mac without Xcode, so never run |
 | 33 | **Next release (iOS, issue #415).** **New (iPhone QR scanner).** An iPhone with a Mac and Xcode: build the plugin and deploy (1a), the scan button, the camera question on the first scan and the view (2a, 2b, 3a, 3b), a TV code, a profile code and a web page code (4a to 4d), CANCEL, swipe down and the home button (5a to 5c), the camera off in Settings and on again (6a, 6b), no photo saved and only Camera and Local Network listed (7a, 7b), Hebrew from a Hebrew reader (8a), a dark room and a child of 5 to 8 years (9a, 9b). Run test 13 steps 1a to 2d first. Nothing here can be done headless | The iPhone scanner was planned on 2026-11-01 (`docs/IOS_SCANNER_PLAN.md`, issue #299, REQ-FL-58, 88 to 92). The plugin source is written on Linux and was never built or run: every value, the plugin and the texts (also the Hebrew camera question) are unverified. Needed before it is merged and before the privacy notice text about the iPhone camera is final |
 | 35 | **New.** Install the closed test build of the TV app on a phone and on the TV (steps 1a to 4b), and the Hebrew read (6a). | The prompts say TAP on a phone and PRESS OK on a TV (issue about the TV app on phones, option C of `docs/CLOSED_TEST.md`); only a device can tell |
+| 36 | **New (issues #513, #514).** On an Android phone with the controller app: clear the app data, open it (3 cards, steps 1a to 1d), SKIP and the flag (2a, 2b), Settings HOW TO PLAY (3a, 3b), RATE opens Google Play (4a, 4b), Hebrew from a Hebrew reader (5a), a child of 6 to 8 years reads the cards (6a). | The first start, the Play Store page and the Hebrew look can be read only on a phone and from a person |
 | 12 | **New (issue #510).** Items 1h to 1k: swipe up and down on the Games screen of the TV app on a phone (the closed test build), a swipe on a tile opens nothing, a tap opens the game. | The Games grid had no touch scroll; the swipe is new and only a device shows the real touch |
 
 Test 2 (QR scan) passed in R0. Run it again only when the QR plugin or the connect screen changes. It changed on 2026-10-21 (Back in the scanner is a cancel, issue #43); item 3a passed again in R5.
@@ -1999,3 +2001,49 @@ New (2026-11-22). Claude does not mark a step Pass on its own.
 History:
 
 - -: **Not run**. New (2026-11-22).
+
+## Test 36
+
+### Phone walkthrough and the RATE button
+
+Needs: 1 Android phone with the controller app (a build that has issue #513 and #514), a native reader of Hebrew for step 5a, a child of 6 to 8 years for step 6a. At most 1 phone. Covers: REQ-FL-105 to 109 (`docs/TV_FLOW.md`), issues #513 and #514. Machine half: A-36-1 (`tests/phone_walkthrough.gd`).
+
+Before step 1: clear the data of the app (Android: Settings, Apps, Sababi Remote, Storage, Clear data), so the app starts as for the first time. No TV is needed for this test.
+
+New (2026-12-20). Claude does not mark a step Pass on its own.
+
+**Steps**
+
+1a. Open the app. Check: the first thing on the screen is card 1 with the title JOIN THE TV, a picture of a TV, the text SCAN THE QR CODE ON THE TV, OR TYPE THE ROOM CODE., the buttons NEXT and SKIP and 3 squares with the first one yellow (yes or no). (REQ-FL-105, 106)
+1b. Tap NEXT. Check: card 2 shows with the title MAKE A PLAYER and the second square is yellow. (REQ-FL-106)
+1c. Tap NEXT. Check: card 3 shows with the title PLAY!; the button that was NEXT says DONE and SKIP is still there. (REQ-FL-107)
+1d. Tap DONE. Check: the Connect screen shows (the field TYPE THE ROOM CODE FROM THE TV). (REQ-FL-107)
+2a. Close the app and open it again. Check: the Connect screen shows at once, with no card. (REQ-FL-105)
+2b. Clear the data of the app, open it and tap SKIP on card 1. Check: the Connect screen shows; close and open the app again: no card shows (yes or no). (REQ-FL-105, 107)
+3a. On the Connect screen tap the Settings icon. Check: the Settings screen shows the button HOW TO PLAY and the button RATE THE APP on one row, and BACK is on the screen without a scroll. (REQ-FL-107, 109)
+3b. Tap HOW TO PLAY. Check: card 1 shows; tap SKIP: the Settings screen shows again. (REQ-FL-107)
+4a. Tap RATE THE APP. Check: the Google Play page of the app opens (the Play Store app, or the browser with the address https://play.google.com/store/apps/details?id=io.github.alonzo86.sababi.controller). While the app is not published the page may say that the app was not found: write what it shows. (REQ-FL-109)
+4b. Go back to the app. Check: the Settings screen shows and the app did not ask for any permission (yes or no). (REQ-FL-109)
+5a. Set the language of the app to Hebrew (Settings, LANGUAGE) and tap HOW TO PLAY. Check: the native reader says whether the 3 cards (JOIN THE TV, MAKE A PLAYER, PLAY! and their lines), NEXT, DONE, SKIP, HOW TO PLAY and RATE THE APP read right to left without a broken line, and whether each text is clear for a child (yes or no; the texts that are wrong, with the reason). (REQ-FL-63a, REQ-FL-106)
+6a. Give the phone to a child of 6 to 8 years, on card 1, and ask what to do first. Check: the child says one of: scan the code, type the code, join the TV (yes or no; what the child said). (REQ-FL-106)
+
+**Results**
+
+| Item | Evidence to capture | Result | Run | Evidence | Notes |
+|------|---------------------|--------|-----|----------|-------|
+| 1a | Photo of card 1 | Not run | | | |
+| 1b | Photo of card 2 | Not run | | | |
+| 1c | Photo of card 3 | Not run | | | |
+| 1d | Note: yes or no | Not run | | | |
+| 2a | Note: yes or no | Not run | | | |
+| 2b | Note: yes or no | Not run | | | |
+| 3a | Photo of the Settings screen | Not run | | | |
+| 3b | Note: yes or no | Not run | | | |
+| 4a | Photo of the page that opens | Not run | | | |
+| 4b | Note: yes or no | Not run | | | |
+| 5a | Photos in Hebrew; note: the texts the reader marks, with the reason | Not run | | | |
+| 6a | Note: what the child said | Not run | | | |
+
+History:
+
+- -: **Not run**. New (2026-12-20, issues #513 and #514).
