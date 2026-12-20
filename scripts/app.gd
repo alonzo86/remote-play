@@ -388,8 +388,14 @@ func _start_controller() -> void:
 		var join_host := _join_arg()
 		if join_host != "":
 			client.connect_to(join_host, Protocol.WS_PORT, "")
-	if _walkthrough_due():
-		go(ControllerWalkthrough)   # The first start only (REQ-FL-105). It closes with NEXT on the last card, SKIP or Back.
+	_show_walkthrough_first()
+
+
+## The first start only (REQ-FL-105): the cards open over the Connect screen. They close with DONE, SKIP or Back, and a lost
+## connection does not close them (`_on_client_state`).
+func _show_walkthrough_first(headless := DisplayServer.get_name() == "headless") -> void:
+	if _walkthrough_due(headless):
+		go(ControllerWalkthrough)
 
 
 ## True at the first start of the phone app, until the walkthrough was finished or skipped (REQ-FL-105). A headless run (the
@@ -414,7 +420,8 @@ func _on_client_state(state: int) -> void:
 	elif state == ControllerClient.State.IDLE:
 		last_best = {}   # The player left: the message never shows without its game (REQ-GM-100).
 		# A failed connection does not close the profile screens: a typed name stays (the phone works without the TV).
-		if not (_screen is ControllerConnect or _screen is ControllerProfileEdit or _screen is ControllerProfileShare):
+		if not (_screen is ControllerConnect or _screen is ControllerProfileEdit or _screen is ControllerProfileShare
+				or _screen is ControllerWalkthrough):
 			go(ControllerConnect)
 
 

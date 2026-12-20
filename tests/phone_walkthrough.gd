@@ -91,6 +91,16 @@ func _flag_file() -> void:
 	_check(due_first and not _app._walkthrough_due(false), "the walkthrough is due until the flag is set, then never again")
 	_app.settings.walkthrough_seen = false
 	_check(not _app._walkthrough_due(true), "a headless run never shows it (the suites start the phone app)")
+	_app.go(_app.ControllerConnect)
+	_app._show_walkthrough_first(false)
+	_check(_app.current_screen().get_script() == _app.ControllerWalkthrough, "REQ-FL-105: the first start opens the cards")
+	_app._on_client_state(_app.client.State.IDLE)
+	_check(_app.current_screen().get_script() == _app.ControllerWalkthrough, "a lost or failed connection does not close the cards")
+	_app.settings.walkthrough_seen = true
+	_app.go(_app.ControllerConnect)
+	_app._show_walkthrough_first(false)
+	_check(_app.current_screen().get_script() == _app.ControllerConnect, "after the flag is set the start does not open the cards")
+	_app.settings.walkthrough_seen = false
 	_app.settings.walkthrough_seen = true
 	_app.save_settings(PATH)
 	_app.settings.walkthrough_seen = false
