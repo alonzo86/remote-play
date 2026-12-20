@@ -328,7 +328,7 @@ walkthrough.text_1,"SCAN THE QR CODE ON THE TV, OR TYPE THE ROOM CODE.","סרק�
 walkthrough.title_2,MAKE A PLAYER,יוצרים שחקן,"Phone, first-run walkthrough, card 2: title",
 walkthrough.text_2,PICK A NAME AND A PICTURE. OR PLAY AS A GUEST.,בחרו שם ותמונה. או שחקו כאורחים.,"Phone, first-run walkthrough, card 2: text under the title",
 walkthrough.title_3,PLAY!,משחקים!,"Phone, first-run walkthrough, card 3: title",
-walkthrough.text_3,TILT OR POINT YOUR PHONE TO PLAY.,הטו או כוונו את הטלפון כדי לשחק.,"Phone, first-run walkthrough, card 3: text under the title",
+walkthrough.text_3,"MOVE YOUR PHONE TO PLAY: TILT, POINT OR SWING.","הזיזו את הטלפון כדי לשחק: הטו, כוונו או הניפו.","Phone, first-run walkthrough, card 3: text under the title",
 walkthrough.next,NEXT,הבא,"Phone, first-run walkthrough, cards 1 and 2: button that shows the next card",
 walkthrough.done,DONE,סיום,"Phone, first-run walkthrough, card 3: button that ends the walkthrough (in place of NEXT)",
 walkthrough.skip,SKIP,דילוג,"Phone, first-run walkthrough, every card: button that ends the walkthrough at once",
