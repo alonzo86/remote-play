@@ -539,7 +539,6 @@ func _jungle() -> void:
 	var shot := await _capture_part(game, "world")
 	var k := _window().x / 1920
 	var world := _world_of(shot, 4 * k)
-	var bg := _rgb(UiTheme.BG)
 	# The scene is under the bar: the first 112 px of the screen are the black of the shell bar (REQ-GM-45a).
 	var screen := await _capture()
 	var bar_foreign := _foreign(screen, Rect2i(0, 0, 1920 * k, BAR * k), _ui_palette())

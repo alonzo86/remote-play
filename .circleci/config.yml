@@ -61,7 +61,7 @@ jobs:
     steps:
       - checkout
       - plan
-      - run: pip install "gdtoolkit==4.*"
+      - run: pip install "gdtoolkit==4.5.0"
       - run: gdlint scripts tests tools
       - run:
           name: Shell scripts
@@ -77,7 +77,7 @@ jobs:
       - checkout
       - plan
       - install-godot
-      - run: pip install "gdtoolkit==4.*"
+      - run: pip install "gdtoolkit==4.5.0"
       - run:
           name: Tests and coverage
           command: |

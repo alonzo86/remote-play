@@ -7,7 +7,7 @@
 # The default rule (REQ-GM-63): every module (script file) has 80% line coverage, except the modules in
 # tools/coverage/exclusions.txt. The exit code is 1 when a module is below. Output (default build/coverage):
 # summary.md, summary.json, lcov.info. COVERAGE_REPORT_ONLY=1 makes the reports but never fails (for a run of one tier of the suites, and for the CI).
-# It needs python3 and gdtoolkit (pip install "gdtoolkit==4.*"). See tools/coverage/instrument.py.
+# It needs python3 and gdtoolkit (pip install "gdtoolkit==4.5.0"). See tools/coverage/instrument.py.
 set -eu
 cd "$(dirname "$0")/.."
 GODOT="${GODOT:-godot}"

@@ -95,7 +95,7 @@ func _space_field() -> void:
 
 	# Sizes and splitting (REQ-AB-5, 7).
 	f = _field([900.0])
-	var small := f._make(0, 300.0, 400.0, rng)
+	f._make(0, 300.0, 400.0, rng)
 	var beam := SpaceField.Beam.new()
 	beam.x = 300.0
 	beam.y = 400.0

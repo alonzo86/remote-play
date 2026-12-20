@@ -300,7 +300,6 @@ func _lists() -> void:
 func _avatar_row_checks(state: String, node: Node) -> void:
 	var views: Array = node.find_children("*", "Control", true, false).filter(
 			func(c: Node) -> bool: return c.get_script() == AvatarView)
-	var seen := PackedStringArray()
 	var ok := views.size() == 4
 	var sizes := []
 	var sent := []

@@ -206,7 +206,6 @@ func _same_frame_throws() -> void:
 			game._throwers[s].reload_left = 0.0
 		var puff: PuffField.Puff = game._field._add(1, "orangutan")
 		puff.x = 900.0 - rep
-		var center: Vector2 = PuffField.center_of(puff, area)
 		# Both cursors are at the middle of the area: put the animal there.
 		puff.x = (area.get_center().x - area.position.x) * PuffField.REF_AREA.x / area.size.x
 		puff.lane_y = (area.get_center().y - area.position.y) * PuffField.REF_AREA.y / area.size.y + PuffField.WAVE * 0.0

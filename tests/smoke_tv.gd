@@ -854,7 +854,6 @@ func _run() -> void:
 	await _frames(5)
 	_check(mr._racers[0].finish_time >= 0.0 and mr._racers[1].finish_time >= 0.0, "cars past the line finish")
 	_check(mr.is_over and mr.is_paused(), "race ends and the results menu opens")
-	var results_items: int = mr.menu_buttons().size()
 	_check(mr._menu_box.find_children("*", "Label", true, false)[0].text == "TIE!", "two cars with the same time are a tie")
 	mr._racers[1].finish_time = mr._racers[0].finish_time + 1.0
 	mr._open_results()
