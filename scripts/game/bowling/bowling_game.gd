@@ -320,7 +320,6 @@ func _world_draw(ci: CanvasItem) -> void:
 
 func _game_draw() -> void:
 	Shell.title(self, "registry.bowling")
-	var geo := _geo()
 	_draw_frame_text()
 	_draw_sheet()
 	if is_over:

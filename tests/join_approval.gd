@@ -373,7 +373,7 @@ func _flow() -> void:
 	_check(g.is_closed(), "the TV closes the socket after kicked")
 	_server.refuse_request(int(gs.id))
 	_check(_server.player_count() == 1, "a refuse for an id that is gone does nothing")
-	var anon := await _fake("10.0.0.3", {"name": ""})
+	await _fake("10.0.0.3", {"name": ""})
 	await _until(_shown)
 	_check(_server.shown_request().name == "", "a phone with no name: the name is empty (the screen shows Player N)")
 	await _stop_server()

@@ -16,7 +16,7 @@ description: Run the Sababi headless tests and lint. Use before a pull request (
    Expect `0 failed` and `smoke test done, 0 failed`.
    The count changes when tests are added. A failure at "server listens on 47801" means the port is busy.
 3. Run lint: `gdlint scripts tests tools` and `shellcheck tests/*.sh tools/*.sh`.
-   Install `gdtoolkit` with `pip install "gdtoolkit==4.*"` if needed. If pip fails on a certificate path, check `pip config list`
+   Install `gdtoolkit` with `pip install "gdtoolkit==4.5.0"` if needed. If pip fails on a certificate path, check `pip config list`
    and pass `PIP_CERT=` for that one command. Do not edit the user's pip config.
 4. For a change or a bug fix, the touched suites include the tests that `qa` and `automation-developer` wrote or updated for it (CLAUDE.md, "Tests and coverage"). Report the real counts and any failures. Never report a pass for a step that did not run.
 

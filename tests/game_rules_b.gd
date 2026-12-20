@@ -43,7 +43,6 @@ func _rng(seed_value: int) -> RandomNumberGenerator:
 ## pictures of the animals are flat pixels with a black outline.
 func _banana_times_and_pictures() -> void:
 	print("banana party: times and pictures")
-	var rng := _rng(3)
 	var cross := func(difficulty: String, lane: int, kind: String) -> float:
 		var f := PuffField.new()
 		f.setup(difficulty)
