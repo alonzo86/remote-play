@@ -142,7 +142,6 @@ func _start(app: Node, props := {}) -> Control:
 	var g: Control = app.current_screen()
 	_to_turn(g)
 	for s in g.participants:
-		var pl = g.player(s)
 		_ticks[s] = _ticks.get(s, 0)
 		_rest(g, s, 0.2)
 	return g

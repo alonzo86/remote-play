@@ -170,7 +170,7 @@ suites). When each CI job runs is in `docs/AUTOMATED_TESTS.md`, section "CI minu
 ### Coverage
 
 ```sh
-GODOT=/path/to/godot tools/coverage.sh        # needs python3 and gdtoolkit (pip install "gdtoolkit==4.*")
+GODOT=/path/to/godot tools/coverage.sh        # needs python3 and gdtoolkit (pip install "gdtoolkit==4.5.0")
 ```
 
 Godot has no coverage switch, so `tools/coverage/instrument.py` makes a copy of the project and puts a hit call before each

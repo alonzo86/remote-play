@@ -422,7 +422,7 @@ func _wifi_cut() -> void:
 	_server.player_lost.connect(func(_s): lost_at[0] = Time.get_ticks_msec())
 	var t0 := Time.get_ticks_msec()
 	_relay.cut()
-	var phone_ms := await _phone_notices_cut(t0)
+	await _phone_notices_cut(t0)
 	_check(lost_at[0] > 0 and lost_at[0] - t0 < 3500, "the TV marks the slot lost within 3.5 s (%d ms)" % (lost_at[0] - t0))
 	var freed := await _wait_until(func(): return _server.players[0].state == PlayerInput.State.EMPTY, 6000)
 	_check(freed, "the TV frees the lost slot after the grace time")

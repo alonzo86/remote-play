@@ -442,7 +442,6 @@ func _medal_icon() -> void:
 func _fit_size() -> void:
 	print("text fit")
 	var f: Font = UiTheme.font()
-	var mini = load("res://scripts/game/mini_golf/mini_golf_game.gd")
 	var w32: float = f.get_string_size("HELLO WORLD", HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
 	_check(UiTheme.wrap_lines(f, "HELLO WORLD", w32 + 1.0, 32) == ["HELLO WORLD"], "a text that fits is one line")
 	_check(UiTheme.wrap_lines(f, "HELLO WORLD", w32 * 0.8, 32) == ["HELLO", "WORLD"],

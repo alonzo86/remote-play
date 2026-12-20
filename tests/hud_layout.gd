@@ -189,7 +189,7 @@ func _play(id: String) -> void:
 	_app.go(load(spec[0]), spec[1].duplicate())
 	_game = _app.current_screen()
 	await _stream(0.9)
-	var he_start := await _snap()
+	await _snap()
 	_world_not_mirrored(id)
 	await _stream(3.6)
 	_game.open_menu("minigame.end_game_ask", [["minigame.resume", _game.close_menu]])   # The ticks stop, so the scores stay.
