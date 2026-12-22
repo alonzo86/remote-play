@@ -27,13 +27,19 @@ case "${1:-}" in
 		: "${GODOT_ANDROID_KEYSTORE_RELEASE_USER:=sababi-upload}"
 		[ -f "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH" ] \
 			|| { echo "No upload keystore at $GODOT_ANDROID_KEYSTORE_RELEASE_PATH. Set GODOT_ANDROID_KEYSTORE_RELEASE_PATH (docs/EXPORT.md \"Keys\")." >&2; exit 1; }
+		echo "Upload keystore: $GODOT_ANDROID_KEYSTORE_RELEASE_PATH (alias $GODOT_ANDROID_KEYSTORE_RELEASE_USER)" >&2
 		if [ -z "${GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD:-}" ] && [ -t 0 ]; then
 			printf 'Keystore password: ' >&2
-			trap 'stty echo; exit 130' INT TERM
+			# Echo comes back however the script ends at the prompt, also on a signal.
+			trap 'stty echo' EXIT
+			trap 'exit 129' HUP
+			trap 'exit 130' INT
+			trap 'exit 131' QUIT
+			trap 'exit 143' TERM
 			stty -echo
 			IFS= read -r GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD || true
 			stty echo
-			trap - INT TERM
+			trap - EXIT HUP INT QUIT TERM
 			echo >&2
 		fi
 		[ -n "${GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD:-}" ] \
