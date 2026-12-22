@@ -21,10 +21,30 @@ case "${1:-}" in
 		"$GODOT" --headless --path . --export-debug controller build/sababi-controller.apk
 		ls -l build/*.apk ;;
 	aab)
-		# Store bundles (issue #289). The upload keystore is never in the repo: the three variables name it (docs/EXPORT.md, "Keys").
-		[ -n "${GODOT_ANDROID_KEYSTORE_RELEASE_PATH:-}" ] && [ -n "${GODOT_ANDROID_KEYSTORE_RELEASE_USER:-}" ] \
-			&& [ -n "${GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD:-}" ] \
-			|| { echo "Set GODOT_ANDROID_KEYSTORE_RELEASE_PATH, _USER and _PASSWORD (the upload keystore, docs/EXPORT.md \"Keys\")." >&2; exit 1; }
+		# Store bundles (issue #289). The upload keystore is never in the repo (docs/EXPORT.md, "Keys"). The path and the alias have
+		# defaults; a value set in the environment wins. The password is never stored: it is asked for when it is not set.
+		: "${GODOT_ANDROID_KEYSTORE_RELEASE_PATH:=$HOME/.certs/sababi/sababi-upload.keystore}"
+		: "${GODOT_ANDROID_KEYSTORE_RELEASE_USER:=sababi-upload}"
+		[ -f "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH" ] \
+			|| { echo "No upload keystore at $GODOT_ANDROID_KEYSTORE_RELEASE_PATH. Set GODOT_ANDROID_KEYSTORE_RELEASE_PATH (docs/EXPORT.md \"Keys\")." >&2; exit 1; }
+		echo "Upload keystore: $GODOT_ANDROID_KEYSTORE_RELEASE_PATH (alias $GODOT_ANDROID_KEYSTORE_RELEASE_USER)" >&2
+		if [ -z "${GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD:-}" ] && [ -t 0 ]; then
+			printf 'Keystore password: ' >&2
+			# Echo comes back however the script ends at the prompt, also on a signal.
+			trap 'stty echo' EXIT
+			trap 'exit 129' HUP
+			trap 'exit 130' INT
+			trap 'exit 131' QUIT
+			trap 'exit 143' TERM
+			stty -echo
+			IFS= read -r GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD || true
+			stty echo
+			trap - EXIT HUP INT QUIT TERM
+			echo >&2
+		fi
+		[ -n "${GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD:-}" ] \
+			|| { echo "Set GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD (the password of the upload keystore)." >&2; exit 1; }
+		export GODOT_ANDROID_KEYSTORE_RELEASE_PATH GODOT_ANDROID_KEYSTORE_RELEASE_USER GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD
 		mkdir -p build
 		"$GODOT" --headless --path . --export-release tv-release build/sababi-tv.aab
 		"$GODOT" --headless --path . --export-release controller-release build/sababi-controller.aab

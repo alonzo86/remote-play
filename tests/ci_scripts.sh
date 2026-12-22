@@ -227,7 +227,33 @@ sed -i.bak 's/^application\/version="12"/application\/version="13"/' "$TMP/prese
 check "one place that differs makes the check fail" "1" "$(FILE="$TMP/presets.cfg" "$ROOT/tools/set_version.sh" --check >/dev/null 2>&1; echo $?)"
 check "a bad name is refused" "1" "$(FILE="$TMP/presets.cfg" "$ROOT/tools/set_version.sh" abc 1 >/dev/null 2>&1; echo $?)"
 check "a bad code is refused" "1" "$(FILE="$TMP/presets.cfg" "$ROOT/tools/set_version.sh" 1.0.0 x1 >/dev/null 2>&1; echo $?)"
-check "build.sh aab refuses to run without the upload keystore variables" "1" "$(env -u GODOT_ANDROID_KEYSTORE_RELEASE_PATH -u GODOT_ANDROID_KEYSTORE_RELEASE_USER -u GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD "$ROOT/tools/build.sh" aab >/dev/null 2>&1; echo $?)"
+# A copy of the two scripts with a stub Godot (the lint job has none): it logs the keystore it was given and writes the bundle file.
+AAB="$TMP/aab"; mkdir -p "$AAB/tools" "$AAB/home"; cp "$ROOT/tools/build.sh" "$ROOT/tools/env.sh" "$AAB/tools/"
+cat > "$AAB/godot" <<'STUB'
+#!/bin/sh
+[ "$1" = --version ] && exit 0
+echo "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH|$GODOT_ANDROID_KEYSTORE_RELEASE_USER" >> "$(dirname "$0")/log"
+for LAST in "$@"; do :; done
+: > "$LAST"
+STUB
+chmod +x "$AAB/godot"
+aab() { # aab [VAR=value...]: runs `build.sh aab` without a terminal; sets AAB_CODE, AAB_ERR and AAB_LOG
+	rm -f "$AAB/log"
+	AAB_CODE=0
+	AAB_ERR="$(env -u GODOT_ANDROID_KEYSTORE_RELEASE_PATH -u GODOT_ANDROID_KEYSTORE_RELEASE_USER -u GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD HOME="$AAB/home" GODOT="$AAB/godot" "$@" "$AAB/tools/build.sh" aab </dev/null 2>&1 >/dev/null)" || AAB_CODE=$?
+	AAB_LOG="$(sort -u "$AAB/log" 2>/dev/null || true)"
+}
+aab GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=x
+check "build.sh aab refuses to run without an upload keystore" "1|1|" "$AAB_CODE|$(echo "$AAB_ERR" | grep -c 'No upload keystore')|$AAB_LOG"
+DEFKEY="$AAB/home/.certs/sababi/sababi-upload.keystore"; mkdir -p "$(dirname "$DEFKEY")"; : > "$DEFKEY"
+aab
+check "build.sh aab refuses to run without the keystore password when there is no terminal to ask on" "1|1|" "$AAB_CODE|$(echo "$AAB_ERR" | grep -c 'Set GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD')|$AAB_LOG"
+aab GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=x
+check "build.sh aab exports with the default keystore path and alias" "0|$DEFKEY|sababi-upload" "$AAB_CODE|$AAB_LOG"
+check "and it names the keystore and the alias it takes" "1" "$(echo "$AAB_ERR" | grep -cF "Upload keystore: $DEFKEY (alias sababi-upload)")"
+: > "$AAB/other.keystore"
+aab GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=x GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$AAB/other.keystore" GODOT_ANDROID_KEYSTORE_RELEASE_USER=other
+check "a keystore path and alias from the environment win" "0|$AAB/other.keystore|other" "$AAB_CODE|$AAB_LOG"
 check ".gitignore keeps keystores and certificates out" "3" "$(grep -c '^\*\.keystore$\|^\*\.jks$\|^\*\.p12$' "$ROOT/.gitignore")"
 
 echo "the pixels job runs both render scripts"

@@ -179,14 +179,13 @@ Differences from Android:
 
 State of the presets: `tv` and `controller` export an **APK** for testing (`gradle_build/export_format=0`, `build/*.apk`). Google Play needs an **Android App Bundle** for a new app, so there are two more presets, `tv-release` and `controller-release` (`export_format=1`, `build/sababi-tv.aab` and `build/sababi-controller.aab`, `package/signed=true`, not runnable). They are copies of their APK twins (same package, name, version, icons, architectures, include and exclude filters, Gradle directory; `tests/design_tokens.gd` checks it) and have **no keystore, user or password** in the file. The owner's store decisions (the upload keystore, Play App Signing, the iOS Team ID, bundle id and minimum iOS version) are open in issue #289; no real release bundle is built or uploaded without the owner's go-ahead (a dry run with a throwaway keystore outside the repository, as below, is allowed and uploads nothing).
 
-Build the bundles (only on the owner's go-ahead, with the three variables of "Keys" set; the script stops when one is missing):
+Build the bundles (only on the owner's go-ahead):
 
 ```sh
-GODOT_ANDROID_KEYSTORE_RELEASE_PATH=/path/sababi-upload.keystore \
-GODOT_ANDROID_KEYSTORE_RELEASE_USER=sababi-upload \
-GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=... \
-tools/build.sh aab        # exports tv-release and controller-release with --export-release
+tools/build.sh aab        # exports tv-release and controller-release with --export-release; asks for the keystore password
 ```
+
+The script takes the upload keystore from `$HOME/.certs/sababi/sababi-upload.keystore` with the alias `sababi-upload`. For another path or alias, set `GODOT_ANDROID_KEYSTORE_RELEASE_PATH` or `GODOT_ANDROID_KEYSTORE_RELEASE_USER`. It asks for the password without showing it and does not store it; set `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD` when there is no terminal to ask on. It stops when the keystore file or the password is missing.
 
 Run `tools/patch_android_manifest.sh` first, as for the APKs (section 3). Dry run of 2026-11-07 (issue #289, a throwaway upload keystore outside the repository, nothing uploaded): `tools/build.sh apk` took
 2 min 19 s (it also filled the Gradle cache) and `tools/build.sh aab` 55 s; both release bundles pass `jarsigner -verify` and
@@ -228,7 +227,7 @@ After production access is granted, make the **production build** of the TV app:
 
 - The **upload keystore** (Android) is made once by the owner (`keytool -genkeypair -v -keystore sababi-upload.keystore -alias sababi-upload -keyalg RSA -keysize 2048 -validity 10000`) and lives outside the repository (a password manager or an encrypted backup, with its two passwords). `.gitignore` now ignores `*.keystore`, `*.jks` and `*.p12`; `export_credentials.cfg` was already ignored. Losing the upload key is recoverable only through Google's key reset, so keep two backups.
 - Use **Play App Signing** (the Play Console default for a new app): Google keeps the key that signs the apps for people, and you sign the bundle with the upload key only.
-- The presets (also the two release presets, whose `keystore/release*` keys stay empty) have `package/signed=true` and no keystore path on purpose: Godot reads the release keystore from the editor settings or from the environment of the export (`GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `GODOT_ANDROID_KEYSTORE_RELEASE_USER`, `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD`). On a fresh machine set them first, or the release export fails (it must not fall back to the debug key for a store build).
+- The presets (also the two release presets, whose `keystore/release*` keys stay empty) have `package/signed=true` and no keystore path on purpose: Godot reads the release keystore from the editor settings or from the environment of the export (`GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `GODOT_ANDROID_KEYSTORE_RELEASE_USER`, `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD`). On a fresh machine set them first, or the release export fails (it must not fall back to the debug key for a store build). `tools/build.sh aab` has a default path and alias and asks for the password ("Build the bundles").
 - iOS: signing uses the Apple account of the owner in Xcode. `application/app_store_team_id="0000000000"` in the preset is a placeholder that Godot needs; the real Team ID comes from `IOS_TEAM_ID` (`tools/deploy-ios.sh`) or from the Xcode project. `application/min_ios_version="16.0"` is the decision of the owner (2026-11-02), needed by the iPhone scanner.
 
 ### Checklist for a store release (owner decides each step)
