@@ -227,7 +227,10 @@ sed -i.bak 's/^application\/version="12"/application\/version="13"/' "$TMP/prese
 check "one place that differs makes the check fail" "1" "$(FILE="$TMP/presets.cfg" "$ROOT/tools/set_version.sh" --check >/dev/null 2>&1; echo $?)"
 check "a bad name is refused" "1" "$(FILE="$TMP/presets.cfg" "$ROOT/tools/set_version.sh" abc 1 >/dev/null 2>&1; echo $?)"
 check "a bad code is refused" "1" "$(FILE="$TMP/presets.cfg" "$ROOT/tools/set_version.sh" 1.0.0 x1 >/dev/null 2>&1; echo $?)"
-check "build.sh aab refuses to run without the upload keystore variables" "1" "$(env -u GODOT_ANDROID_KEYSTORE_RELEASE_PATH -u GODOT_ANDROID_KEYSTORE_RELEASE_USER -u GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD "$ROOT/tools/build.sh" aab >/dev/null 2>&1; echo $?)"
+NOKEY="$TMP/no-keystore-home"; mkdir -p "$NOKEY"
+check "build.sh aab refuses to run without an upload keystore" "1" "$(env -u GODOT_ANDROID_KEYSTORE_RELEASE_PATH -u GODOT_ANDROID_KEYSTORE_RELEASE_USER -u GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD HOME="$NOKEY" "$ROOT/tools/build.sh" aab </dev/null >/dev/null 2>&1; echo $?)"
+: > "$NOKEY/upload.keystore"
+check "build.sh aab refuses to run without the keystore password when there is no terminal to ask on" "1" "$(env -u GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD HOME="$NOKEY" GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$NOKEY/upload.keystore" "$ROOT/tools/build.sh" aab </dev/null >/dev/null 2>&1; echo $?)"
 check ".gitignore keeps keystores and certificates out" "3" "$(grep -c '^\*\.keystore$\|^\*\.jks$\|^\*\.p12$' "$ROOT/.gitignore")"
 
 echo "the pixels job runs both render scripts"

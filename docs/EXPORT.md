@@ -179,14 +179,13 @@ Differences from Android:
 
 State of the presets: `tv` and `controller` export an **APK** for testing (`gradle_build/export_format=0`, `build/*.apk`). Google Play needs an **Android App Bundle** for a new app, so there are two more presets, `tv-release` and `controller-release` (`export_format=1`, `build/sababi-tv.aab` and `build/sababi-controller.aab`, `package/signed=true`, not runnable). They are copies of their APK twins (same package, name, version, icons, architectures, include and exclude filters, Gradle directory; `tests/design_tokens.gd` checks it) and have **no keystore, user or password** in the file. The owner's store decisions (the upload keystore, Play App Signing, the iOS Team ID, bundle id and minimum iOS version) are open in issue #289; no real release bundle is built or uploaded without the owner's go-ahead (a dry run with a throwaway keystore outside the repository, as below, is allowed and uploads nothing).
 
-Build the bundles (only on the owner's go-ahead, with the three variables of "Keys" set; the script stops when one is missing):
+Build the bundles (only on the owner's go-ahead):
 
 ```sh
-GODOT_ANDROID_KEYSTORE_RELEASE_PATH=/path/sababi-upload.keystore \
-GODOT_ANDROID_KEYSTORE_RELEASE_USER=sababi-upload \
-GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=... \
-tools/build.sh aab        # exports tv-release and controller-release with --export-release
+tools/build.sh aab        # exports tv-release and controller-release with --export-release; asks for the keystore password
 ```
+
+The script takes the upload keystore from `$HOME/.certs/sababi/sababi-upload.keystore` with the alias `sababi-upload`. For another path or alias, set `GODOT_ANDROID_KEYSTORE_RELEASE_PATH` or `GODOT_ANDROID_KEYSTORE_RELEASE_USER`. It asks for the password without showing it and does not store it; set `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD` when there is no terminal to ask on. It stops when the keystore file or the password is missing.
 
 Run `tools/patch_android_manifest.sh` first, as for the APKs (section 3). Dry run of 2026-11-07 (issue #289, a throwaway upload keystore outside the repository, nothing uploaded): `tools/build.sh apk` took
 2 min 19 s (it also filled the Gradle cache) and `tools/build.sh aab` 55 s; both release bundles pass `jarsigner -verify` and
